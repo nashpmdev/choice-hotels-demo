@@ -1,0 +1,158 @@
+openapi: 3.0.3
+info:
+  title: Choice Hotels Demo API
+  description: Demo API showcasing endpoints typical for a hospitality company.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8000
+    description: Local development
+
+paths:
+  /properties:
+    get:
+      summary: List properties
+      description: List demo hotel properties (e.g. for search or browse).
+      operationId: listProperties
+      tags: [Properties]
+      responses:
+        '200':
+          description: List of properties
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  properties: { type: array, items: { $ref: '#/components/schemas/Property' } }
+                  total: { type: integer }
+
+  /properties/{property_id}:
+    get:
+      summary: Get property
+      description: Get a single property by ID.
+      operationId: getProperty
+      tags: [Properties]
+      parameters:
+        - name: property_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Property details
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Property' }
+        '404':
+          description: Property not found
+
+  /properties/{property_id}/rooms:
+    get:
+      summary: Get property rooms
+      description: Get room types available at a property.
+      operationId: getPropertyRooms
+      tags: [Properties]
+      parameters:
+        - name: property_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Room types
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  propertyId: { type: string }
+                  rooms: { type: array, items: { $ref: '#/components/schemas/Room' } }
+        '404':
+          description: Property not found
+
+  /properties/{property_id}/rates:
+    get:
+      summary: Get property rates
+      description: Get sample rates for a property.
+      operationId: getPropertyRates
+      tags: [Properties]
+      parameters:
+        - name: property_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Rates
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  propertyId: { type: string }
+                  rates: { type: array, items: { $ref: '#/components/schemas/Rate' } }
+        '404':
+          description: Property not found
+
+  /amenities:
+    get:
+      summary: List amenities
+      description: List amenity codes and names (reference data).
+      operationId: listAmenities
+      tags: [Reference]
+      responses:
+        '200':
+          description: Amenity list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  amenities: { type: array, items: { $ref: '#/components/schemas/Amenity' } }
+
+  /health:
+    get:
+      summary: Health check
+      operationId: health
+      tags: [Health]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: ok }
+
+components:
+  schemas:
+    Property:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        brand: { type: string }
+        address: { type: object }
+        starRating: { type: integer }
+        amenityCodes: { type: array, items: { type: string } }
+    Room:
+      type: object
+      properties:
+        roomTypeId: { type: string }
+        name: { type: string }
+        maxOccupancy: { type: integer }
+        bedType: { type: string }
+    Rate:
+      type: object
+      properties:
+        roomTypeId: { type: string }
+        ratePlan: { type: string }
+        amount: { type: number }
+        currency: { type: string }
+    Amenity:
+      type: object
+      properties:
+        code: { type: string }
+        name: { type: string }
+        category: { type: string }
